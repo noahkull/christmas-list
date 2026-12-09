@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noah's Christmas List</title>
+<meta name="claude:search" content="A Christmas wish list of apartment things, camera gear and clothes, grouped into price tiers from stocking stuffers to big gifts and filterable by kind. Each item has its price, the store and a button that opens the product page. Family can mark an item as taken so nobody buys the same thing twice. Looks like a stack of kraft-paper gift tags on a dark pine background.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, plain, made for grandparents on a phone.
+   IDEA: a row of kraft-paper gift tags tied to a pine bough.
+   PICTURE: the tags themselves, plus a small drawn lamp-lit window scene at the top.
+   COLOUR and TYPE: deep pine ground, kraft tag, red string accent; Fraunces + Work Sans.
+   LAYOUT: modest title, tier tabs, tag grid; stacks to one column on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#173a2c,#0f2219);--bg2:light-dark(#1f4a38,#163127);
+--tag:light-dark(#e8d3ad,#d9c19a);--tagink:#2a1d10;--tagsub:#6b5232;
+--ink:#f4efe4;--sub:light-dark(#c9d8cc,#a9bdb0);--red:#c8362e;--gold:#f2c46d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header.band{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;padding-bottom:12px}
+h1{font:800 clamp(34px,6vw,52px)/1.05 Fraunces,Georgia,serif;margin:0 0 12px;text-wrap:balance}
+.lede{color:var(--sub);max-width:52ch;margin:0}
+.scene{width:100%;height:auto;max-height:260px}
+.how{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;color:var(--sub);font-size:14px}
+.how b{color:var(--ink);font-weight:600}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid #ffffff1f}
+nav .in{max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);display:flex;gap:8px;overflow-x:auto}
+nav button{flex:none;font:600 15px "Work Sans",sans-serif;color:var(--ink);background:var(--bg2);border:1px solid #ffffff26;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+nav .cats{padding-top:0}nav .cats button{background:transparent;font-weight:500;font-size:14px;min-height:40px;padding:8px 14px}
+nav button[aria-pressed=true]{background:var(--tag);color:var(--tagink);border-color:var(--tag)}
+nav button:focus-visible,.buy:focus-visible,.claim:focus-visible,.alt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+section h2{font:600 clamp(24px,3.4vw,32px)/1.1 Fraunces,Georgia,serif;margin:28px 0 4px}
+section .tsub{color:var(--sub);margin:0 0 18px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:22px}
+.tag{position:relative;background:var(--tag);color:var(--tagink);border-radius:6px 6px 6px 6px;padding:26px 18px 18px;
+clip-path:polygon(0 18px,18px 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%);display:flex;flex-direction:column;gap:6px;
+box-shadow:0 2px 0 #00000026;transition:transform .2s}
+.tag::before{content:"";position:absolute;top:9px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px #00000022}
+.tag .what{font:600 19px/1.2 Fraunces,Georgia,serif;margin-top:4px}
+.tag .prod{font-size:14px;color:var(--tagsub)}
+.tag .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:auto;padding-top:10px}
+.price{font:700 22px Fraunces,Georgia,serif;white-space:nowrap}
+.store{font-size:13px;color:var(--tagsub);white-space:nowrap}
+.note{font-size:13px;color:var(--tagsub);font-style:italic}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.buy{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--red);color:#fff;font-weight:600;text-decoration:none}
+.claim{min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--tagink);background:transparent;color:var(--tagink);font:600 14px "Work Sans",sans-serif;cursor:pointer}
+.alt{font-size:13px;color:var(--tagink)}
+.tag.taken{opacity:.55}
+.tag.taken .buy{background:#6b5232}
+.stamp{display:none;position:absolute;top:22px;right:12px;transform:rotate(8deg);border:2px solid var(--red);color:var(--red);font:700 12px "Work Sans",sans-serif;padding:2px 8px;border-radius:4px;letter-spacing:.02em}
+.tag.taken .stamp{display:block}
+.tag .pick{align-self:flex-start;background:var(--red);color:#fff;font:700 11px "Work Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:3px}
+.peek{margin-top:10px;font-size:14px;color:var(--sub)}
+.peek button{font:600 14px "Work Sans",sans-serif;background:none;border:0;color:var(--gold);text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+footer{color:var(--sub);font-size:13px;padding-bottom:48px}
+@media(max-width:600px){header.band{grid-template-columns:1fr}.scene{max-height:180px;order:-1}}
+@media(prefers-reduced-motion:no-preference){.tag:hover{transform:rotate(-.6deg) translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div>
+    <h1>Noah's Christmas list</h1>
+    <p class="lede">New apartment this month, so there's stuff for the place (big furniture is already covered), gear for the camera, and a few things to wear. Pick a price range, tap the item, done.</p>
+    <div class="how"><span><b>Tap "Buy it"</b> to go straight to the item.</span><span id="howclaim"><b>Getting something?</b> Text the group so nobody doubles up. Prices were checked Dec 9 and can change.</span></div>
+  </div>
+  <svg class="scene" viewBox="0 0 400 240" role="img" aria-label="A warm lamp-lit window with a small pine tree">
+    <defs>
+      <radialGradient id="glow" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#f7c873"/><stop offset="1" stop-color="#b9672a"/></radialGradient>
+      <linearGradient id="wall" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b5a45"/><stop offset="1" stop-color="#1c3f30"/></linearGradient>
+    </defs>
+    <rect x="20" y="10" width="360" height="220" rx="10" fill="url(#wall)"/>
+    <rect x="60" y="34" width="190" height="150" rx="4" fill="url(#glow)"/>
+    <path d="M155 34v150M60 109h190" stroke="#5a3a1c" stroke-width="8"/>
+    <rect x="52" y="26" width="206" height="166" rx="6" fill="none" stroke="#7a5128" stroke-width="10"/>
+    <rect x="44" y="190" width="222" height="12" rx="3" fill="#7a5128"/>
+    <g fill="#f4efe4" opacity=".85"><circle cx="90" cy="60" r="2"/><circle cx="200" cy="80" r="1.6"/><circle cx="120" cy="150" r="1.8"/><circle cx="220" cy="140" r="2.2"/><circle cx="175" cy="55" r="1.4"/></g>
+    <path d="M318 60l-34 62h18l-26 46h22l-22 40h84l-22-40h22l-26-46h18z" fill="#3f7a52"/>
+    <path d="M318 60l-34 62h18l-26 46h22l-22 40h42V60z" fill="#2f6342"/>
+    <rect x="311" y="208" width="14" height="14" fill="#6b4423"/>
+    <circle cx="318" cy="58" r="7" fill="#f2c46d"/>
+    <g fill="#c8362e"><circle cx="300" cy="130" r="4"/><circle cx="336" cy="172" r="4"/><circle cx="306" cy="190" r="4"/></g>
+  </svg>
+</header>
+<nav aria-label="Filters"><div class="in" id="tabs"></div><div class="in cats" id="cats"></div></nav>
+<main class="band" id="list"></main>
+<footer class="band" id="foot">Prices from each store's site on Dec 8, 2026. If something sold out or the price jumped, any close match is great.</footer>
+<script>
+{
+const BH="https://www.bhphotovideo.com/c/product/";
+const tierOf=p=>p==null?"any":p<25?"under25":p<75?"25to75":p<200?"75to200":"200plus";
+const ITEMS = [
+{id:"watch",cat:"wear",top:1,item:"Watch",product:"Valusis Volt Skeleton II (automatic, skeleton dial)",store:"Valusis",price:650,url:"https://valusis.com/products/volt-skeleton-ii",note:"On sale from $725."},
+{id:"boots",top:1,cat:"wear",item:"Cowboy boots",product:"Tecovas The Cartwright Craft, Hunter Green Python",store:"Tecovas",price:625,url:"https://www.tecovas.com/products/the-cartwright?color=hunter-green-python",note:"Size 11.5, width D (average). Order by 12/18 noon CST for Christmas.",alt_product:"The Cartwright, Cafe Goat",alt_store:"Tecovas",alt_price:375,alt_url:"https://www.tecovas.com/products/the-cartwright?color=cafe-goat"},
+{id:"rrlmug",top:1,cat:"home",item:"Coffee mug",product:"RRL Western Mug, cream/black stoneware",store:"Ralph Lauren",price:45,url:"https://www.ralphlauren.com/home-dining-barware/western-mug/100091999.html",note:"Sold out on Dec 9. Tap \"Notify me\" on the page, or check back."},
+{id:"filsonsweater",cat:"wear",item:"Cotton crewneck sweater",product:"Filson Vintage Cotton Crewneck Sweater, natural",store:"Filson",price:99.5,url:"https://www.filson.com/products/vintage-cotton-crewneck-sweater-natural",note:"Size XL. Half off (was $199) as of Dec 9."},
+{id:"bmthermal",cat:"wear",item:"Waffle thermal long sleeve",product:"Buck Mason Vintage Thermal Surplus Tee, carob brown",store:"Buck Mason",price:98,url:"https://www.buckmason.com/products/carob-brown-vintage-thermal-surplus-tee",note:"Size XL."},
+{id:"filsonsocks",cat:"wear",item:"Wool boot socks",product:"Filson 1970s Logger Thermal Socks, green/brown",store:"Filson",price:49,url:"https://www.filson.com/products/1970s-logger-thermal-socks-green-brown",note:"Shoe size 11.5. Pick the size that covers it on Filson's chart."},
+{id:"brhenley",cat:"wear",item:"Thermal henley",product:"Banana Republic Alpine Thermal Henley, cream",store:"Banana Republic",price:78.40,url:"https://bananarepublic.gap.com/browse/product.do?pid=906556052",note:"Size XL. On sale from $98 as of Dec 9."},
+{id:"jeans",top:1,cat:"wear",item:"Herringbone selvedge jeans",product:"Yitai Herringbone Selvedge Denim (raw, relaxed straight)",store:"Yitai",price:130,url:"https://www.yitai.la/products/herringbone-selvedge-denim",note:"Size 34 waist, 32 inseam. On sale from $160. Store credit returns only."},
+
+{id:"tv",top:1,cat:"home",item:"TV",product:"TCL 55\" M8LF Series 4K Mini LED Fire TV",store:"Best Buy",price:399.99,url:"https://www.bestbuy.com/product/tcl-55-class-m8lf-series-4k-uhd-hdr-mini-led-smart-tv-with-fire-tv-2026/J36QYTHZTT/sku/6684140",note:"Mini LED, so a good picture for the money.",alt_label:"Bigger option",alt_product:"TCL 65\" QM6K Mini LED",alt_store:"Best Buy",alt_price:699.99,alt_url:"https://www.bestbuy.com/product/tcl-65-class-qm6k-series-4k-uhd-hdr-qd-mini-led-smart-tv-with-google-tv-with-gemini-2025/J36QYTQW5K/sku/6617498"},
+{id:"soundbar",cat:"home",item:"Soundbar",product:"Bose TV Speaker Compact Soundbar",store:"Best Buy",price:179,url:"https://www.bestbuy.com/product/bose-tv-speaker-compact-bluetooth-soundbar-for-clear-dialogue-and-enhanced-tv-sound-black/J7C5V6RW57",alt_product:"Roku Streambar SE",alt_store:"Best Buy",alt_price:99.99,alt_url:"https://www.bestbuy.com/product/roku-streambar-se--2-in-1-tv-soundbar-and-4k-hdr-streaming-device-premium-speakers-enhanced-speech-clarity-2024-black/J3PFCJQLJY"},
+{id:"roku",cat:"home",item:"4K streaming box",product:"Roku Ultra (2024)",store:"Best Buy",price:99.99,url:"https://www.bestbuy.com/product/roku-ultra--4k-hdr10-dolby-vision-atmos-streaming-device-with-rechargeable-backlit-voice-remote-pro-free-live-tv-2024-black/J3PFCJQS76",alt_product:"Roku Streaming Stick 4K",alt_store:"Best Buy",alt_price:54.99,alt_url:"https://www.bestbuy.com/product/roku-streaming-stick-4k-hdr-dolby-vision-streaming-device-for-tv-with-voice-remote-long-range-wi-fi-2021-black/J3PFCJQGK2"},
+{id:"vacuum",cat:"home",item:"Cordless vacuum",product:"Shark Pet Cordless Stick Vacuum IY143H",store:"Best Buy",price:179.99,url:"https://www.bestbuy.com/product/shark-pet-cordless-stick-vacuum-cleaner-xl-dust-cup-handheld-vac-40-min-runtime-iy143h-moonlight-blue/JXJVXLX9LF",alt_product:"Shark Pet Cordless IX140H",alt_store:"Walmart",alt_price:158,alt_url:"https://www.walmart.com/ip/Shark-Pet-Cordless-Stick-Vacuum-Carpet-and-Hardfloors-Bristle-Brushroll-HEPA-Filtration-Detachable-Handvac-40-Min-Run-Time-IX140H-Blue/321730943"},
+{id:"grinder",cat:"home",item:"Coffee grinder",product:"Cuisinart Supreme Grind Burr Mill",store:"Best Buy",price:74.95,url:"https://www.bestbuy.com/product/cuisinart-supreme-grind-automatic-burr-mill-silver/J7R2YVWPJ5"},
+{id:"skillet",cat:"home",item:"Cast iron skillet",product:"Lodge 12\" seasoned cast iron skillet",store:"Walmart",price:29.9,url:"https://www.walmart.com/ip/Lodge-Cast-Iron-Seasoned-12-Skillet/5969633"},
+{id:"surge",cat:"home",item:"Surge protector",product:"Belkin 12-outlet surge protector, 8 ft cord",store:"Best Buy",price:29.99,url:"https://www.bestbuy.com/product/belkin-surge-protector-for-home-office-with-12-ac-outlets-8-foot-cord-and-3780-joules-of-surge-protection-black/JX5329HZLH/sku/6580840"},
+{id:"smartplug",cat:"home",item:"Smart plugs (3-pack)",product:"TP-Link Tapo Smart Plug Mini with Matter",store:"Best Buy",price:19.99,url:"https://www.bestbuy.com/product/tp-link-tapo-smart-wi-fi-plug-mini-with-matter-3-pack-white/J39QK2QPTR/sku/6544396",note:"Turns the lamps on from my phone."},
+{id:"frenchpress",cat:"home",item:"French press",product:"IKEA UPPHETTA French press",store:"IKEA",price:16.99,url:"https://www.ikea.com/us/en/p/upphetta-french-press-coffee-maker-glass-stainless-steel-60241389/"},
+{id:"towels",cat:"home",item:"Bath towel set",product:"Beautiful 6-piece towel set, charcoal",store:"Walmart",price:16.78,url:"https://www.walmart.com/ip/Beautiful-by-Drew-Barrymore-6-Piece-Dobby-Bath-Towel-Set-100-Cotton-Charcoal-Gray/5469213307"},
+{id:"audioengine",cat:"home",item:"Bookshelf speakers",product:"Audioengine A2+ Gen 3 wireless speakers",store:"B&H",price:299,url:"bh:2008272-REG/audioengine_a2_bt_us_grn_v3_a2_gen_3_home.html"},
+
+{id:"bhcard",cat:"camera",top:1,item:"B&H gift card",product:"Any amount, sent by email",store:"B&H",price:null,url:"https://www.bhphotovideo.com/a/giftcards/eGiftCard",note:"Easy way to chip in toward a big item."},
+{id:"evf",cat:"camera",item:"Viewfinder (EVF) for the Pyxis",product:"Blackmagic URSA Cine EVF (plugs into the Pyxis 12K's USB-C port)",store:"B&H",price:2045,url:"bh:1823592-REG/blackmagic_design_blursacevf_ursa_cine_evf.html"},
+{id:"arcana",cat:"camera",item:"Anamorphic lens kit",product:"DZOFilm Arcana Anamorphic Prime 3-Lens Kit (ARRI PL, Titanium)",store:"B&H",price:2599,url:"bh:1958891-REG/dzofilm_dzo_arbun3pli_arcana_anamorphic_prime_3_lens.html"},
+{id:"vespidkit",cat:"camera",item:"Cinema prime lens kit",product:"DZOFilm VESPID Prime 5-Lens Kit (PL & EF)",store:"B&H",price:3149,url:"bh:1824232-REG/dzofilm_dzo_vp5pl_vespid_prime_5_lens_kit.html",note:"Newer Vespid2 6-lens kit is $5,499 if someone wants to go big."},
+{id:"pyro",top:1,cat:"camera",item:"Wireless video: on-camera monitor + client monitor",product:"Hollyland Pyro 7 kit, set of two 7-inch monitors",store:"B&H",price:999,url:"bh:1838299-REG/hollyland_hl_pyro_7_kit_dual_7_wireless_transceiving.html",note:"One sits on the camera as a monitor and transmitter (SDI in), the other goes to the client or 1st AC.",alt_product:"Hollyland Pyro S transmitter + receiver",alt_store:"B&H",alt_price:385.95,alt_url:"bh:1824709-REG/hollyland_pyro_s_wireless_video.html"},
+{id:"shapebag",top:1,cat:"camera",item:"Camera bag for the rigged-up camera",product:"SHAPE Camera Bag with removable pouches",store:"B&H",price:197.34,url:"bh:1567664-REG/shape_sbag_camera_bag.html",alt_label:"Bigger option",alt_product:"SHAPE Dry Camera Bag (36L)",alt_store:"B&H",alt_price:303.95,alt_url:"bh:2014930-REG/shape_dbag_shape_dry_camera_bag.html"},
+{id:"nd",cat:"camera",item:"ND filters (up to 3)",product:"Prism Lens FX 4x5.65 Cine Series ND, glass: 0.6, 1.2, 1.8",store:"Prism Lens FX",price:194.99,url:"https://prismlensfx.com/products/cine-series-4x5-65-nd-filters",note:"$194.99 each. 0.3 and 0.9 glass sold out; Shield version $244.99."},
+{id:"ndbag",cat:"camera",item:"Filter travel bag",product:"Prism Lens FX Go-Bag (PLFX x CRD)",store:"Prism Lens FX",price:109.99,url:"https://prismlensfx.com/products/gobag-by-crdxplfx",note:"Sold out right now (XL is $119.99). Worth checking back."},
+{id:"rings",cat:"camera",item:"Matte box reduction rings",product:"Bright Tangerine 114mm clamp-on rings: 114-80mm and 114-95mm",store:"Bright Tangerine",price:85,url:"https://brighttangerine.com/products/114mm-clamp-on-rings",note:"$85 each. Get the 80mm first: it fits both DZO kits on this list and most budget cine primes. The 95mm covers most pro cine primes."},
+{id:"powervault",cat:"camera",item:"Battery charging case",product:"Core SWX PowerVault Base System with 3 V-Mount Charge Adapters",store:"B&H",price:819,url:"bh:1976994-REG/core_swx_pv_base1_v_powervault_base_system_with.html",note:"IP65 hard case that charges the batteries inside it. On sale from $999.",alt_product:"SmallRig dual V-mount charger",alt_store:"B&H",alt_price:129,alt_url:"bh:1827237-REG/smallrig_4450_dual_channel_v_mount_battery_charger.html"},
+{id:"mac",cat:"camera",item:"New computer for editing",product:"MacBook Pro 16\" M5 Max, 64GB memory, 2TB",store:"B&H",price:5339,url:"bh:1957091-REG/apple_mbp_m5p_149_16_macbook_pro_m5.html",note:"Plenty for 12K editing. Lower-cost version: M5 Max, 36GB, 2TB at $4,199. A family-pool gift. Laptop or desktop, either is great.",alt_label:"Desktop option",alt_product:"Mac Studio (configure at Apple)",alt_store:"Apple",alt_price:2499,alt_url:"https://www.apple.com/shop/buy-mac/mac-studio"},
+{id:"nanomotor",cat:"camera",item:"Second focus motor",product:"Tilta Nucleus Nano II motor kit",store:"B&H",price:119,url:"bh:1777687-REG/tilta_wlc_t05_mk_nucleus_nano_ii_motor.html",note:"Adds a second motor to my Nano II, so focus and iris both run wireless."},
+{id:"monitor",cat:"camera",item:"On-camera monitor (either one)",product:"SmallHD Cine 7 touchscreen monitor",store:"B&H",price:1599,url:"bh:1635168-REG/smallhd_mon_cine_7_cine_7_touchscreen_on_camera.html",note:"Also fine: Cine 7 B-stock, $1,299.",alt_product:"SmallHD Focus 504",alt_store:"B&H",alt_price:999,alt_url:"bh:2001544-REG/smallhd_16_0520_focus_504_on_camera_monitor.html"},
+{id:"delkin",cat:"camera",item:"Camera memory card",product:"Delkin 2TB BLACK CFexpress 4.0 Type B",store:"B&H",price:1099.99,url:"bh:2003866-REG/delkin_devices_cbb82t_2tb_black_cfexpress_4_0.html"},
+{id:"t9",cat:"camera",item:"Portable SSD",product:"Samsung T9 2TB portable SSD",store:"B&H",price:440.62,url:"bh:1787600-REG/samsung_mu_pg2t0b_am_2tb_t9_portable_ssd.html"},
+{id:"vb212",cat:"camera",item:"Camera battery, large",product:"SmallRig x Caleb Pike VB212 Mini V-Mount",store:"B&H",price:439,url:"bh:1817895-REG/smallrig_vb212_mini_v_mount.html"},
+{id:"floral",cat:"camera",item:"Specialty lens",product:"7Artisans Floral Bloom 37mm T2.9 (PL)",store:"B&H",price:399,url:"bh:1926878-REG/7artisans_37t29pur_pl_37mm_t2_9_lens_arri.html"},
+{id:"vb99",cat:"camera",item:"Camera battery",product:"SmallRig VB99 Pro Mini V-Mount",store:"B&H",price:249.99,url:"bh:1788046-REG/smallrig_4292_vb99_pro_mini_v_mount.html",alt_product:"Core SWX NEO 9 Mini 98Wh",alt_store:"B&H",alt_price:249.3,alt_url:"bh:1505985-REG/core_swx_neo_9s_98wh_hop_v_mount_li_ion.html"},
+{id:"extarm",cat:"camera",item:"Rosette extension arm",product:"Kondor Blue Pro Rosette Reversible Extension Arm",store:"B&H",price:125,url:"bh:1831021-REG/kondor_blue_kb_exarm_bk_reversible_pro_rosette_extension.html"},
+{id:"clampkit",cat:"camera",item:"Super clamp kit",product:"SmallRig Super Clamp with Magic Arm Kit",store:"B&H",price:99.99,url:"bh:1853319-REG/smallrig_4862_super_clamp_with_magic.html"},
+{id:"grip",cat:"camera",item:"Rosette handgrips (2)",product:"Kondor Blue Pro Pivot Reversible Rosette Grip",store:"B&H",price:99,url:"bh:1858359-REG/kondor_blue_kb_prg_bk_pro_pivot_rosette_grip.html",note:"$99 each. I'd like two, one per side."},
+{id:"sideplate",cat:"camera",item:"Cage side plate",product:"Kondor Blue Side Level Plate for PYXIS cage",store:"B&H",price:69,url:"bh:1837422-REG/kondor_blue_kb_pyx_sp_bk_side_level_plate_for.html"},
+{id:"rosette",cat:"camera",item:"Rosette adapter",product:"Tilta right-angle rosette to 1/4\"-20",store:"B&H",price:15,url:"bh:1797945-REG/tilta_ta_rra_1420_right_angle_rosette_adapter_to.html"},
+].map(i=>({...i,url:(i.url||"").replace(/^bh:/,BH),alt_url:(i.alt_url||"").replace(/^bh:/,BH),tier:tierOf(i.price)}));
+const TIERS=[
+ {k:"all",n:"Everything"},
+ {k:"under25",n:"Under $25",h:"Stocking stuffers",s:"Small things that make the place work."},
+ {k:"25to75",n:"$25–75",h:"$25 to $75",s:"Lights, cozy stuff and kitchen basics."},
+ {k:"75to200",n:"$75–200",h:"$75 to $200",s:"Bigger gifts, or split one with someone."},
+ {k:"200plus",n:"$200+",h:"Big ticket",s:"Great for going in on together."}];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||"")?u:"";
+const money=n=>"$"+Number(n).toFixed(2).replace(/\.00$/,"");
+const CATS=[{k:"all",n:"All kinds"},{k:"wear",n:"Clothing",h:"Clothing",s:"Shirts XL, jeans 34x32, boots 11.5."},{k:"camera",n:"Camera & editing",h:"Camera & editing",s:"For the Pyxis rig, set work and the edit."},{k:"home",n:"Apartment",h:"Apartment",s:"For the new place. Furniture is covered."}];
+let tier="all",cat="all",claims={},db=null,showClaims=false;
+const catOk=i=>cat==="all"||i.cat===cat;
+try{tier=localStorage.getItem("wl-tier")||"all"}catch(e){}
+if(location.hash&&TIERS.some(t=>"#"+t.k===location.hash))tier=location.hash.slice(1);
+const tabs=document.getElementById("tabs"),list=document.getElementById("list");
+const cats=document.getElementById("cats");
+function renderTabs(){tabs.innerHTML=TIERS.map(t=>`<button type="button" data-t="${t.k}" aria-pressed="${t.k===tier}">${t.n}</button>`).join("");
+ cats.innerHTML=CATS.map(c=>`<button type="button" data-k="${c.k}" aria-pressed="${c.k===cat}">${c.n}</button>`).join("")}
+cats.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.k;render()});
+function card(i){
+ const taken=showClaims&&claims[i.id];
+ const u=safeUrl(i.url),au=safeUrl(i.alt_url);
+ return `<article class="tag${taken?" taken":""}" id="i-${esc(i.id)}">
+  <span class="stamp">Taken</span>
+  ${i.top?`<span class="pick">Top pick</span>`:""}
+  <div class="what">${esc(i.item)}</div>
+  <div class="prod">${esc(i.product)}</div>
+  ${i.note?`<div class="note">${esc(i.note)}</div>`:""}
+  <div class="row"><span class="price">${i.price==null?"Any amount":money(i.price)}</span><span class="store">${esc(i.store)}</span></div>
+  <div class="acts">${u?`<a class="buy" href="${esc(u)}" target="_blank" rel="noopener">Buy it</a>`:""}
+  ${db&&showClaims?`<button class="claim" type="button" data-c="${esc(i.id)}">${taken?"Un-mark":"I'm getting this"}</button>`:""}</div>
+  ${au?`<a class="alt" href="${esc(au)}" target="_blank" rel="noopener">${esc(i.alt_label||"Cheaper option")}: ${esc(i.alt_product)}, ${money(i.alt_price)} at ${esc(i.alt_store)}</a>`:""}
+ </article>`}
+function render(){
+ renderTabs();
+ const show=TIERS.filter(t=>t.k!=="all"&&(tier==="all"||tier===t.k));
+ list.innerHTML=CATS.filter(c=>c.k!=="all"&&(cat==="all"||cat===c.k)).map(c=>{const its=ITEMS.filter(i=>i.cat===c.k&&(i.tier==="any"||show.some(t=>t.k===i.tier))).sort((a,b)=>(b.top?1:0)-(a.top?1:0)||(a.price??0)-(b.price??0));
+  if(!its.length)return"";
+  return `<section aria-labelledby="h-${c.k}"><h2 id="h-${c.k}">${c.h}</h2><p class="tsub">${c.s} Top picks first, then cheapest first.</p><div class="grid">${its.map(card).join("")}</div></section>`}).join("")
+  +(db?`<p class="peek">${showClaims?"Showing what's taken. ":"Shopping for Noah? "}<button type="button" id="peek">${showClaims?"Hide it again":"Show what's already taken"}</button></p>`:"");
+}
+tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tier=b.dataset.t;
+ try{localStorage.setItem("wl-tier",tier)}catch(e){}history.replaceState(null,"",tier==="all"?location.pathname:"#"+tier);render()});
+list.addEventListener("click",async e=>{
+ if(e.target.id==="peek"){showClaims=!showClaims;render();return}
+ const b=e.target.closest(".claim");if(!b||!db)return;
+ const id=b.dataset.c;b.disabled=true;
+ try{const ref=db.doc("claims/"+id);if(claims[id])await ref.delete();else await ref.set({at:Date.now()})}
+ catch(err){b.textContent="Couldn't save, try again";b.disabled=false}
+});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TIERS.some(t=>t.k===h)){tier=h;render()}});
+render();
+(async()=>{try{
+ if(!window.claude||!claude.use)return;
+ const d=await claude.use("db");if(!d)return;db=d;
+ document.getElementById("howclaim").innerHTML='<b>Buying something?</b> Tap "Show what\'s already taken" at the bottom, then mark it so nobody doubles up.';
+ db.collection("claims").onSnapshot(s=>{const c={};s.docs.forEach(x=>{c[x.id]=true});claims=c;render()},()=>{});
+ render();
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
